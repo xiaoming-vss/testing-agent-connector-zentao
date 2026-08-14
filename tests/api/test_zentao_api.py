@@ -1,12 +1,14 @@
 from fastapi.testclient import TestClient
 
 from app.dependencies import (
+    get_zentao_bug_service_factory,
     get_zentao_execution_service_factory,
     get_zentao_project_service_factory,
     get_zentao_testcase_service_factory,
     get_zentao_testtask_service_factory,
 )
 from app.main import create_app
+from app.schemas.zentao.bug import BugImportData
 from app.schemas.zentao.imports import (
     ExecutionImportData,
     ImportListData,
@@ -159,6 +161,34 @@ class FakeZentaoServices:
             ],
         )
 
+    async def list_execution_bugs(
+        self,
+        execution_id: int,
+        query: ImportListQuery,
+    ) -> ImportListData[BugImportData]:
+        assert execution_id == 11
+        assert query.page == 1
+        assert query.page_size == 100
+        return ImportListData(
+            total=1,
+            items=[
+                BugImportData(
+                    id=201,
+                    openedDate="2026-06-01T10:00:00+08:00",
+                    resolvedDate="2026-06-02T11:00:00+08:00",
+                    status="active",
+                    type="code",
+                    pri=2,
+                    severity=3,
+                    title="Crash on login",
+                    plan=7,
+                    execution=11,
+                    module=5,
+                    product=1,
+                )
+            ],
+        )
+
     async def get_testtask(self, testtask_id: int) -> TaskImportData:
         assert testtask_id == 101
         return TaskImportData(
@@ -197,6 +227,9 @@ class FakeZentaoServices:
                     expectedResults="1. Input succeeds\n2. Login succeeds",
                     priority="P1",
                     caseType="functional",
+                    status="normal",
+                    lastRunDate="2026-06-10T09:30:00+08:00",
+                    lastRunResult="pass",
                     orderNo=1,
                     deleted=False,
                 )
@@ -235,6 +268,9 @@ def build_override_client() -> TestClient:
         lambda base_url, token: fake_services
     )
     app.dependency_overrides[get_zentao_execution_service_factory] = lambda: (
+        lambda base_url, token: fake_services
+    )
+    app.dependency_overrides[get_zentao_bug_service_factory] = lambda: (
         lambda base_url, token: fake_services
     )
     app.dependency_overrides[get_zentao_testtask_service_factory] = lambda: (
@@ -343,6 +379,35 @@ def test_get_execution_testtasks() -> None:
     assert payload["data"]["items"][0]["name"] == "Regression Test Task"
 
 
+def test_get_execution_bugs() -> None:
+    client = build_override_client()
+
+    response = client.get(
+        "/api/v1/zentao/executions/11/bugs?base_url=https://zentao.example.com",
+        headers={"Authorization": "Bearer demo-token"},
+    )
+
+    payload = response.json()
+    assert response.status_code == 200
+    assert payload["code"] == 0
+    assert payload["message"] == "ok"
+    assert payload["data"]["total"] == 1
+    assert payload["data"]["items"][0] == {
+        "id": 201,
+        "openedDate": "2026-06-01T10:00:00+08:00",
+        "resolvedDate": "2026-06-02T11:00:00+08:00",
+        "status": "active",
+        "type": "code",
+        "pri": 2,
+        "severity": 3,
+        "title": "Crash on login",
+        "plan": 7,
+        "execution": 11,
+        "module": 5,
+        "product": 1,
+    }
+
+
 def test_get_testtask_detail() -> None:
     client = build_override_client()
 
@@ -375,6 +440,9 @@ def test_get_execution_cases() -> None:
     assert payload["data"]["items"][0]["expectedResults"] == (
         "1. Input succeeds\n2. Login succeeds"
     )
+    assert payload["data"]["items"][0]["status"] == "normal"
+    assert payload["data"]["items"][0]["lastRunDate"] == "2026-06-10T09:30:00+08:00"
+    assert payload["data"]["items"][0]["lastRunResult"] == "pass"
 
 
 def test_create_testcases() -> None:

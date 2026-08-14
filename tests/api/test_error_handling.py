@@ -23,6 +23,36 @@ def test_validation_error_returns_unified_shape(client: TestClient) -> None:
     assert "request_id" not in payload
 
 
+def test_validation_error_with_value_error_ctx_is_serialized_safely(client: TestClient) -> None:
+    response = client.post(
+        "/api/v1/zentao/testcases?base_url=https://zentao.example.com",
+        headers={"Authorization": "Bearer demo-token"},
+        json={
+            "productID": 1,
+            "project": 2,
+            "execution": 3,
+            "cases": [
+                {
+                    "title": "Case with invalid expects length",
+                    "steps": ["step 1", "step 2"],
+                    "expects": ["expect 1"],
+                }
+            ],
+        },
+    )
+
+    payload = response.json()
+    assert response.status_code == 422
+    assert payload["code"] == 42200
+    assert payload["message"] == "Request validation failed."
+    assert payload["errors"]
+    assert (
+        payload["errors"][0]["ctx"]["error"]
+        == "steps and expects must have the same length."
+    )
+    assert "request_id" not in payload
+
+
 def test_unexpected_error_returns_unified_shape() -> None:
     app = create_app()
     app.dependency_overrides[get_zentao_project_service_factory] = lambda: (

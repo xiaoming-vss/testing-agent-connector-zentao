@@ -11,12 +11,15 @@
 - `GET /api/v1/zentao/projects/{project_id}/executions`
 - `GET /api/v1/zentao/executions/{execution_id}`
 - `GET /api/v1/zentao/executions/{execution_id}/stories`
+- `GET /api/v1/zentao/executions/{execution_id}/bugs`
 - `GET /api/v1/zentao/executions/{execution_id}/cases`
 - `POST /api/v1/zentao/testcases`
 - `GET /api/v1/zentao/executions/{execution_id}/testtasks`
 - `GET /api/v1/zentao/testtasks/{testtask_id}`
 
 阶段一业务接口都必须传 `Authorization: Bearer <token>`，并且必须在 query 中显式传 `base_url`。列表接口只支持 `base_url`、`page`、`page_size`；详情与创建接口只支持 `base_url`。
+
+`POST /api/v1/zentao/testcases` 会先检查对应 `execution` 下是否已有同名用例，命中则自动改为更新，不再重复创建。
 
 批量创建测试用例请求示例：
 

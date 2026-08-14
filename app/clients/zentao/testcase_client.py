@@ -20,6 +20,25 @@ class ZentaoTestCaseClient(AuthenticatedZentaoClient):
             required_keys=("id",),
         )
 
+    async def update_testcase(
+        self,
+        case_id: int,
+        payload: dict[str, Any],
+    ) -> dict[str, Any]:
+        response_payload = await self.request_json_with_token(
+            method="PUT",
+            path=f"/testcases/{case_id}",
+            action_name="Zentao testcase update",
+            json_body=payload,
+        )
+        return self.ensure_success_payload(
+            response_payload,
+            invalid_message=(
+                "Zentao returned an invalid testcase update payload: "
+                f"{response_payload}"
+            ),
+        )
+
     async def list_execution_testcases(
         self,
         execution_id: int,

@@ -56,9 +56,19 @@ def handle_error(
         code=error_code.code,
         message=message or error_code.message,
         data={},
-        errors=errors,
+        errors=_sanitize_json_value(errors),
     )
     return JSONResponse(
         status_code=error_code.http_status,
         content=jsonable_encoder(payload),
     )
+
+
+def _sanitize_json_value(value: Any) -> Any:
+    if isinstance(value, BaseException):
+        return str(value)
+    if isinstance(value, dict):
+        return {str(key): _sanitize_json_value(item) for key, item in value.items()}
+    if isinstance(value, list | tuple | set):
+        return [_sanitize_json_value(item) for item in value]
+    return value

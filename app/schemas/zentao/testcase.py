@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from app.schemas.zentao.imports import (
     first_value,
     normalize_bool,
+    normalize_datetime,
     normalize_optional_int,
     normalize_optional_str,
     normalize_required_int,
@@ -23,11 +24,50 @@ class TestCaseImportData(BaseModel):
     expectedResults: str | None = None
     priority: str | None = None
     caseType: str | None = None
+    status: str | None = None
+    lastRunDate: str | None = None
+    lastRunResult: str | None = None
     orderNo: int | None = None
     deleted: bool = False
 
     @classmethod
     def from_upstream(
+        cls,
+        testcase_list_item: dict[str, Any],
+        testcase_detail: dict[str, Any],
+        *,
+        order_no: int | None = None,
+    ) -> "TestCaseImportData":
+        steps_text, expected_results_text = normalize_case_steps(testcase_detail.get("steps"))
+        return cls(
+            id=str(normalize_required_int(testcase_detail.get("id"))),
+            module=normalize_optional_str(
+                first_value(testcase_detail, "moduleName", "module")
+            ),
+            title=normalize_required_str(testcase_detail.get("title")),
+            preconditions=normalize_optional_str(
+                first_value(testcase_detail, "preconditions", "precondition")
+            ),
+            steps=steps_text,
+            expectedResults=expected_results_text
+            or normalize_optional_str(
+                first_value(testcase_detail, "expectedResults", "expected", "expect")
+            ),
+            priority=normalize_priority(first_value(testcase_detail, "priority", "pri")),
+            caseType=normalize_optional_str(first_value(testcase_detail, "caseType", "type")),
+            status=normalize_optional_str(testcase_list_item.get("status")),
+            lastRunDate=normalize_datetime(
+                first_value(testcase_list_item, "lastRunDate", "last_run_date")
+            ),
+            lastRunResult=normalize_optional_str(
+                first_value(testcase_list_item, "lastRunResult", "last_run_result")
+            ),
+            orderNo=order_no,
+            deleted=normalize_bool(testcase_detail.get("deleted")),
+        )
+
+    @classmethod
+    def from_upstream_detail_only(
         cls,
         testcase: dict[str, Any],
         *,
@@ -48,6 +88,13 @@ class TestCaseImportData(BaseModel):
             ),
             priority=normalize_priority(first_value(testcase, "priority", "pri")),
             caseType=normalize_optional_str(first_value(testcase, "caseType", "type")),
+            status=normalize_optional_str(testcase.get("status")),
+            lastRunDate=normalize_datetime(
+                first_value(testcase, "lastRunDate", "last_run_date")
+            ),
+            lastRunResult=normalize_optional_str(
+                first_value(testcase, "lastRunResult", "last_run_result")
+            ),
             orderNo=order_no,
             deleted=normalize_bool(testcase.get("deleted")),
         )
@@ -115,6 +162,19 @@ class TestCaseCreateData(BaseModel):
     def from_upstream(cls, payload: dict[str, Any]) -> "TestCaseCreateData":
         return cls(
             id=normalize_required_int(payload.get("id")),
+            status=normalize_required_str(payload.get("status")),
+        )
+
+    @classmethod
+    def from_upstream_with_fallback_id(
+        cls,
+        payload: dict[str, Any],
+        *,
+        fallback_id: int,
+    ) -> "TestCaseCreateData":
+        case_id = normalize_optional_int(payload.get("id")) or fallback_id
+        return cls(
+            id=case_id,
             status=normalize_required_str(payload.get("status")),
         )
 

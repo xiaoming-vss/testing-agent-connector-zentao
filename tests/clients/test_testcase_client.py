@@ -98,6 +98,50 @@ async def test_testcase_client_list_execution_testcases_uses_execution_path() ->
 
 
 @pytest.mark.anyio
+async def test_testcase_client_update_testcase_puts_payload() -> None:
+    token_manager = FakeTokenManager()
+    client = ZentaoTestCaseClient(
+        ZentaoTomlConfig(base_url="https://zentao.example.com"),
+        token_manager,
+    )
+    update_payload = {
+        "productID": 1,
+        "title": "已存在用例",
+        "module": 0,
+        "story": 0,
+        "pri": 2,
+        "precondition": "前置条件",
+        "steps": ["步骤1"],
+        "expects": ["期望1"],
+        "stepType": ["step"],
+        "project": 2,
+        "execution": 3,
+    }
+
+    async def fake_request_json(
+        method: str,
+        path: str,
+        action_name: str,
+        params: dict[str, object] | None = None,
+        headers: dict[str, str] | None = None,
+        json_body: dict[str, object] | None = None,
+    ) -> dict[str, object]:
+        del action_name, params
+        assert method == "PUT"
+        assert path == "/testcases/456"
+        assert headers == {"token": "request-token"}
+        assert json_body == update_payload
+        return {"status": "success"}
+
+    client._http_client.request_json = fake_request_json  # type: ignore[method-assign]
+
+    payload = await client.update_testcase(456, update_payload)
+
+    assert payload["status"] == "success"
+    assert token_manager.get_token_calls == 1
+
+
+@pytest.mark.anyio
 async def test_testcase_client_get_testcase_uses_detail_path() -> None:
     token_manager = FakeTokenManager()
     client = ZentaoTestCaseClient(

@@ -3,6 +3,7 @@ from dataclasses import replace
 
 from fastapi import Header
 
+from app.clients.zentao.bug_client import ZentaoBugClient
 from app.clients.zentao.execution_client import ZentaoExecutionClient
 from app.clients.zentao.project_client import ZentaoProjectClient
 from app.clients.zentao.testcase_client import ZentaoTestCaseClient
@@ -11,6 +12,7 @@ from app.clients.zentao.token_manager import ZentaoTokenManager
 from app.core.exceptions import new_bad_request
 from app.core.zentao_toml import ZentaoTomlConfig, get_zentao_toml_config
 from app.services.zentao import (
+    ZentaoBugService,
     ZentaoExecutionService,
     ZentaoProjectService,
     ZentaoTestCaseService,
@@ -19,6 +21,7 @@ from app.services.zentao import (
 
 ProjectServiceFactory = Callable[[str, str], ZentaoProjectService]
 ExecutionServiceFactory = Callable[[str, str], ZentaoExecutionService]
+BugServiceFactory = Callable[[str, str], ZentaoBugService]
 TestTaskServiceFactory = Callable[[str, str], ZentaoTestTaskService]
 TestCaseServiceFactory = Callable[[str, str], ZentaoTestCaseService]
 
@@ -49,6 +52,10 @@ def get_zentao_execution_service_factory() -> ExecutionServiceFactory:
     return build_zentao_execution_service
 
 
+def get_zentao_bug_service_factory() -> BugServiceFactory:
+    return build_zentao_bug_service
+
+
 def get_zentao_testtask_service_factory() -> TestTaskServiceFactory:
     return build_zentao_testtask_service
 
@@ -69,6 +76,13 @@ def build_zentao_execution_service(base_url: str, request_token: str) -> ZentaoE
     token_manager = _build_token_manager(config, request_token)
     execution_client = ZentaoExecutionClient(config, token_manager)
     return ZentaoExecutionService(execution_client=execution_client)
+
+
+def build_zentao_bug_service(base_url: str, request_token: str) -> ZentaoBugService:
+    config = _build_request_config(base_url)
+    token_manager = _build_token_manager(config, request_token)
+    bug_client = ZentaoBugClient(config, token_manager)
+    return ZentaoBugService(bug_client=bug_client)
 
 
 def build_zentao_testtask_service(base_url: str, request_token: str) -> ZentaoTestTaskService:
