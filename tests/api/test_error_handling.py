@@ -46,10 +46,7 @@ def test_validation_error_with_value_error_ctx_is_serialized_safely(client: Test
     assert payload["code"] == 42200
     assert payload["message"] == "Request validation failed."
     assert payload["errors"]
-    assert (
-        payload["errors"][0]["ctx"]["error"]
-        == "steps and expects must have the same length."
-    )
+    assert payload["errors"][0]["ctx"]["error"] == "steps and expects must have the same length."
     assert "request_id" not in payload
 
 

@@ -32,6 +32,5 @@ async def test_token_manager_requires_request_token() -> None:
         await manager.get_token()
 
     assert exc_info.value.message == (
-        "Missing Zentao token. Provide it with "
-        "`Authorization: Bearer <token>`."
+        "Missing Zentao token. Provide it with `Authorization: Bearer <token>`."
     )

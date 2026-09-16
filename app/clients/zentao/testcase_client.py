@@ -14,8 +14,7 @@ class ZentaoTestCaseClient(AuthenticatedZentaoClient):
         return self.ensure_success_payload(
             response_payload,
             invalid_message=(
-                "Zentao returned an invalid testcase create payload: "
-                f"{response_payload}"
+                f"Zentao returned an invalid testcase create payload: {response_payload}"
             ),
             required_keys=("id",),
         )
@@ -34,8 +33,7 @@ class ZentaoTestCaseClient(AuthenticatedZentaoClient):
         return self.ensure_success_payload(
             response_payload,
             invalid_message=(
-                "Zentao returned an invalid testcase update payload: "
-                f"{response_payload}"
+                f"Zentao returned an invalid testcase update payload: {response_payload}"
             ),
         )
 

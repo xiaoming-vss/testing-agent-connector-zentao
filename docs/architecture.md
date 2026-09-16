@@ -7,7 +7,7 @@
 - 屏蔽禅道原始接口细节
 - 对外提供统一、稳定的 HTTP API
 - 收口错误码、日志和响应格式
-- 对外只暴露文档阶段一要求的项目、执行、测试单导入接口
+- 对外提供项目、执行、需求、缺陷、测试单、测试用例查询，以及测试用例批量创建和同名更新接口
 
 ## 当前结构
 
@@ -77,6 +77,8 @@ HTTP Request
 - `project_client.py`：项目接口
 - `execution_client.py`：执行接口
 - `testtask_client.py`：测试单接口
+- `bug_client.py`：缺陷接口
+- `testcase_client.py`：测试用例查询、创建与更新接口
 - `base.py`：共享 HTTP 和统一鉴权请求入口
 - `token_manager.py`：管理当前请求上下文里的 token 读取
 
@@ -84,7 +86,7 @@ HTTP Request
 
 职责：
 
-- `config.py`：读取 `config/zentao.toml`
+- `app/config.py`（位于 `app/`）：读取 `config/zentao.toml`
 - `exceptions.py`：统一错误码和 `AppError`
 - `logging.py`：日志配置
 - `http_client.py`：公共 `httpx` 封装

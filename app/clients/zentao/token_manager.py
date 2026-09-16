@@ -18,8 +18,5 @@ class ZentaoTokenManager:
             return self._request_token
         raise AppError(
             ERR_BAD_REQUEST,
-            message=(
-                "Missing Zentao token. Provide it with "
-                "`Authorization: Bearer <token>`."
-            ),
+            message=("Missing Zentao token. Provide it with `Authorization: Bearer <token>`."),
         )

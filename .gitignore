@@ -5,3 +5,10 @@
 .venv/
 __pycache__/
 config/zentao.toml
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+dist/
+build/
+*.py[cod]

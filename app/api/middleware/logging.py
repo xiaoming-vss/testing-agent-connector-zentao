@@ -11,10 +11,7 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
         start = time.perf_counter()
 
-        try:
-            response = await call_next(request)
-        except Exception:
-            raise
+        response = await call_next(request)
 
         duration_ms = round((time.perf_counter() - start) * 1000, 2)
         logger.info(

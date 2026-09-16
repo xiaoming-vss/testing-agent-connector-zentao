@@ -244,11 +244,11 @@ class FakeZentaoServices:
         assert payload.project == 2
         assert payload.execution == 3
         assert len(payload.cases) == 2
-        assert payload.cases[0].title == "测试压敏模块显示是否正常111223333444"
+        assert payload.cases[0].title == "测试压敏模块显示是否正常"
         assert payload.cases[0].module == 0
         assert payload.cases[0].story == 0
         assert payload.cases[0].pri == 3
-        assert payload.cases[0].precondition == "dddddddddddddddd"
+        assert payload.cases[0].precondition == "已进入压敏模块页面"
         assert payload.cases[0].steps == ["步骤1", "步骤2"]
         assert payload.cases[0].expects == ["期望1", "期望2"]
         assert payload.cases[1].title == "第二条测试用例"
@@ -457,11 +457,11 @@ def test_create_testcases() -> None:
             "execution": 3,
             "cases": [
                 {
-                    "title": "测试压敏模块显示是否正常111223333444",
+                    "title": "测试压敏模块显示是否正常",
                     "module": 0,
                     "story": 0,
                     "pri": 3,
-                    "precondition": "dddddddddddddddd",
+                    "precondition": "已进入压敏模块页面",
                     "steps": ["步骤1", "步骤2"],
                     "expects": ["期望1", "期望2"],
                 },
@@ -530,6 +530,5 @@ def test_phase_one_requires_bearer_authorization() -> None:
     assert response.status_code == 400
     assert payload["code"] == 42000
     assert payload["message"] == (
-        "Missing Zentao token. Provide it with "
-        "`Authorization: Bearer <token>`."
+        "Missing Zentao token. Provide it with `Authorization: Bearer <token>`."
     )

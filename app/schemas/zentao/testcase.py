@@ -41,9 +41,7 @@ class TestCaseImportData(BaseModel):
         steps_text, expected_results_text = normalize_case_steps(testcase_detail.get("steps"))
         return cls(
             id=str(normalize_required_int(testcase_detail.get("id"))),
-            module=normalize_optional_str(
-                first_value(testcase_detail, "moduleName", "module")
-            ),
+            module=normalize_optional_str(first_value(testcase_detail, "moduleName", "module")),
             title=normalize_required_str(testcase_detail.get("title")),
             preconditions=normalize_optional_str(
                 first_value(testcase_detail, "preconditions", "precondition")
@@ -64,39 +62,6 @@ class TestCaseImportData(BaseModel):
             ),
             orderNo=order_no,
             deleted=normalize_bool(testcase_detail.get("deleted")),
-        )
-
-    @classmethod
-    def from_upstream_detail_only(
-        cls,
-        testcase: dict[str, Any],
-        *,
-        order_no: int | None = None,
-    ) -> "TestCaseImportData":
-        steps_text, expected_results_text = normalize_case_steps(testcase.get("steps"))
-        return cls(
-            id=str(normalize_required_int(testcase.get("id"))),
-            module=normalize_optional_str(first_value(testcase, "moduleName", "module")),
-            title=normalize_required_str(testcase.get("title")),
-            preconditions=normalize_optional_str(
-                first_value(testcase, "preconditions", "precondition")
-            ),
-            steps=steps_text,
-            expectedResults=expected_results_text
-            or normalize_optional_str(
-                first_value(testcase, "expectedResults", "expected", "expect")
-            ),
-            priority=normalize_priority(first_value(testcase, "priority", "pri")),
-            caseType=normalize_optional_str(first_value(testcase, "caseType", "type")),
-            status=normalize_optional_str(testcase.get("status")),
-            lastRunDate=normalize_datetime(
-                first_value(testcase, "lastRunDate", "last_run_date")
-            ),
-            lastRunResult=normalize_optional_str(
-                first_value(testcase, "lastRunResult", "last_run_result")
-            ),
-            orderNo=order_no,
-            deleted=normalize_bool(testcase.get("deleted")),
         )
 
 
@@ -165,19 +130,6 @@ class TestCaseCreateData(BaseModel):
             status=normalize_required_str(payload.get("status")),
         )
 
-    @classmethod
-    def from_upstream_with_fallback_id(
-        cls,
-        payload: dict[str, Any],
-        *,
-        fallback_id: int,
-    ) -> "TestCaseCreateData":
-        case_id = normalize_optional_int(payload.get("id")) or fallback_id
-        return cls(
-            id=case_id,
-            status=normalize_required_str(payload.get("status")),
-        )
-
 
 class TestCaseBatchCreateData(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -206,7 +158,7 @@ def normalize_case_steps(value: Any) -> tuple[str | None, str | None]:
     if isinstance(value, str):
         return normalize_optional_str(value), None
 
-    step_items = value.values() if isinstance(value, dict) else value
+    step_items = list(value.values()) if isinstance(value, dict) else value
     if not isinstance(step_items, list | tuple):
         return normalize_optional_str(step_items), None
 
@@ -219,9 +171,7 @@ def normalize_case_steps(value: Any) -> tuple[str | None, str | None]:
                 steps.append(f"{index}. {text}")
             continue
 
-        step_text = normalize_optional_str(
-            first_value(item, "desc", "step", "content", "actions")
-        )
+        step_text = normalize_optional_str(first_value(item, "desc", "step", "content", "actions"))
         expected_text = normalize_optional_str(
             first_value(item, "expect", "expected", "expectedResult")
         )

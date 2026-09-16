@@ -2,7 +2,27 @@ import pytest
 
 from app.schemas.zentao.imports import ImportListQuery
 from app.schemas.zentao.testcase import TestCaseBatchCreateRequest as BatchCreateCaseRequest
+from app.schemas.zentao.testcase import normalize_case_steps
 from app.services.zentao import ZentaoTestCaseService
+
+
+@pytest.mark.parametrize("shape", ["dict", "list", "tuple"])
+def test_case_steps_preserve_descriptions_and_expectations(shape: str) -> None:
+    steps = [
+        {"desc": "打开页面", "expect": "页面显示正常"},
+        {"desc": "点击提交", "expect": "提交成功"},
+    ]
+    value = {"1": steps[0], "2": steps[1]} if shape == "dict" else steps
+    if shape == "tuple":
+        value = tuple(steps)
+    assert normalize_case_steps(value) == (
+        "1. 打开页面\n2. 点击提交",
+        "1. 页面显示正常\n2. 提交成功",
+    )
+
+
+def test_empty_dictionary_steps_remain_empty() -> None:
+    assert normalize_case_steps({}) == (None, None)
 
 
 class FakeTestCaseClient:
@@ -90,11 +110,11 @@ async def test_create_testcases_forwards_payloads_and_normalizes_result() -> Non
             execution=3,
             cases=[
                 {
-                    "title": "测试压敏模块显示是否正常111223333444",
+                    "title": "测试压敏模块显示是否正常",
                     "module": 0,
                     "story": 0,
                     "pri": 3,
-                    "precondition": "dddddddddddddddd",
+                    "precondition": "已进入压敏模块页面",
                     "steps": ["步骤1", "步骤2"],
                     "expects": ["期望1", "期望2"],
                 },
@@ -114,11 +134,11 @@ async def test_create_testcases_forwards_payloads_and_normalizes_result() -> Non
     assert testcase_client.payloads == [
         {
             "productID": 1,
-            "title": "测试压敏模块显示是否正常111223333444",
+            "title": "测试压敏模块显示是否正常",
             "module": 0,
             "story": 0,
             "pri": 3,
-            "precondition": "dddddddddddddddd",
+            "precondition": "已进入压敏模块页面",
             "steps": ["步骤1", "步骤2"],
             "expects": ["期望1", "期望2"],
             "stepType": ["step", "step"],

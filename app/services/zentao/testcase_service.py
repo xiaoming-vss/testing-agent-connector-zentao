@@ -58,10 +58,7 @@ class ZentaoTestCaseService:
             if case_id is not None
         ]
         testcase_payloads = await asyncio.gather(
-            *[
-                self._testcase_client.get_testcase(case_id)
-                for _, case_id in testcase_items_with_ids
-            ]
+            *[self._testcase_client.get_testcase(case_id) for _, case_id in testcase_items_with_ids]
         )
         testcases = [
             TestCaseImportData.from_upstream(

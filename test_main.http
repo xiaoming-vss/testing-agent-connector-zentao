@@ -78,11 +78,11 @@ Authorization: Bearer your-zentao-token
   "execution": 3,
   "cases": [
     {
-      "title": "测试压敏模块显示是否正常111223333444",
+      "title": "测试压敏模块显示是否正常",
       "module": 0,
       "story": 0,
       "pri": 3,
-      "precondition": "dddddddddddddddd",
+      "precondition": "已进入压敏模块页面",
       "steps": [
         "步骤1",
         "步骤2"

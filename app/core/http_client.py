@@ -5,7 +5,7 @@ from typing import Any
 
 import httpx
 
-from app.core.exceptions import ERR_ZENTAO_REQUEST, AppError
+from app.core.exceptions import ERR_ZENTAO_INVALID_RESPONSE, ERR_ZENTAO_REQUEST, AppError
 
 logger = logging.getLogger(__name__)
 
@@ -109,4 +109,16 @@ class HttpJsonClient:
                 "duration_ms": duration_ms,
             },
         )
-        return response.json()
+        try:
+            payload = response.json()
+        except ValueError as exc:
+            raise AppError(
+                ERR_ZENTAO_INVALID_RESPONSE,
+                message=f"{action_name} returned invalid JSON.",
+            ) from exc
+        if not isinstance(payload, dict):
+            raise AppError(
+                ERR_ZENTAO_INVALID_RESPONSE,
+                message=f"{action_name} returned a non-object JSON response.",
+            )
+        return payload

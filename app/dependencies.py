@@ -38,10 +38,7 @@ def get_zentao_request_token(
         if bearer_token:
             return bearer_token
 
-    raise new_bad_request(
-        "Missing Zentao token. Provide it with "
-        "`Authorization: Bearer <token>`."
-    )
+    raise new_bad_request("Missing Zentao token. Provide it with `Authorization: Bearer <token>`.")
 
 
 def get_zentao_project_service_factory() -> ProjectServiceFactory:

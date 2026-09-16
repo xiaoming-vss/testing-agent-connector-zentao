@@ -28,11 +28,11 @@ async def test_testcase_client_create_testcase_posts_payload() -> None:
     )
     create_payload = {
         "productID": 1,
-        "title": "测试压敏模块显示是否正常111223333444",
+        "title": "测试压敏模块显示是否正常",
         "module": 0,
         "story": 0,
         "pri": 3,
-        "precondition": "dddddddddddddddd",
+        "precondition": "已进入压敏模块页面",
         "steps": ["步骤1", "步骤2"],
         "expects": ["期望1", "期望2"],
         "stepType": ["step", "step"],

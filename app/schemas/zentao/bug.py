@@ -3,7 +3,6 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict
 
 from app.schemas.zentao.imports import (
-    ImportListData,
     first_value,
     normalize_datetime,
     normalize_optional_int,
@@ -34,9 +33,7 @@ class BugImportData(BaseModel):
         return cls(
             id=normalize_required_int(item.get("id")),
             openedDate=normalize_datetime(first_value(item, "openedDate", "opened_date")),
-            resolvedDate=normalize_datetime(
-                first_value(item, "resolvedDate", "resolved_date")
-            ),
+            resolvedDate=normalize_datetime(first_value(item, "resolvedDate", "resolved_date")),
             status=normalize_optional_str(item.get("status")),
             type=normalize_optional_str(item.get("type")),
             pri=normalize_optional_int(item.get("pri")),
@@ -47,7 +44,3 @@ class BugImportData(BaseModel):
             module=normalize_optional_int(item.get("module")),
             product=normalize_optional_int(item.get("product")),
         )
-
-
-class BugImportListData(ImportListData[BugImportData]):
-    pass

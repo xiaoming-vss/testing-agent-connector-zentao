@@ -17,10 +17,10 @@ uv sync
 启动服务：
 
 ```bash
-python main.py
+uv run python main.py
 ```
 
-运行测试：
+运行测试（测试使用仓库内的示例配置，不依赖本地 `config/zentao.toml`）：
 
 ```bash
 uv run pytest
@@ -30,6 +30,7 @@ uv run pytest
 
 ```bash
 uv run ruff check .
+uv run ruff format --check .
 ```
 
 ## 代码组织约定
@@ -66,7 +67,13 @@ uv run ruff check .
 
 ## 配置约定
 
-统一使用 `config/zentao.toml`：
+统一使用 `config/zentao.toml`，首次启动前创建本地配置：
+
+```bash
+cp config/zentao.example.toml config/zentao.toml
+```
+
+配置内容：
 
 ```toml
 [service]
